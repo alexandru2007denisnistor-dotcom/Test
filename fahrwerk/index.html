@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fahrwerk-Setup ONE77</title>
+<meta name="claude:search" content="Fahrwerks-Rechner für ein Enduro-Mountainbike mit RockShox ZEB Ultimate Gabel und Super Deluxe Coil Dämpfer. Man gibt Fahrergewicht, Ausrüstung, Federhärte und Streckentyp (Downhill, Enduro, Jumpline) ein und bekommt Luftdruck, SAG, Tokens, Rebound, LSC, HSC und Federempfehlung. Schieberegler zeigen live mit Kennlinien und Fahrgefühl-Balken, was sich verändert. Rot-schwarzer Setup-Zettel im Stil eines Werkstatt-Datenblatts mit Fotos der Gabel und des Dämpfers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday workshop tool, precise and calm, like a mechanic's setup sheet
+   IDEA the red RockShox decal and the setup card a race mechanic tapes to the top tube
+   PICTURE the real fork and shock photos with their live numbers beside them; a live damping curve
+   COLOUR white ground, black ink, RockShox red as the dominant band, graphite for the rear
+   TYPE Barlow Condensed 700 + Barlow
+   LAYOUT red band with inputs; two part cards; tuning: sliders left, sticky live panel right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1011);--ink:light-dark(#141414,#f1f1f1);--mute:light-dark(#5b5d61,#a9abaf);--line:light-dark(#e2e2e2,#2b2d30);--panel:light-dark(#f4f4f3,#18191b);--red:light-dark(#d10a1f,#ff3d47);--band:light-dark(#cf0a1e,#8f0713);--rear:light-dark(#2b2d31,#cfd2d6);--ok:light-dark(#1d7a3a,#62cf85);--warn:light-dark(#a85300,#ffb054)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,6vw,52px)}
+h2{font-size:clamp(28px,4vw,38px)}
+h3{font-size:24px}
+p{margin:0}
+img{max-width:100%;height:auto;display:block}
+button,input,select{font:inherit}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:28px}
+.tophead{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+.bike{font-size:15px;opacity:.92;max-width:62ch}
+.inputs{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;align-items:end}
+.lab{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:rgba(0,0,0,.22);border-radius:10px;padding:4px;gap:4px}
+.seg button{border:0;border-radius:7px;background:transparent;color:#fff;padding:8px 10px;min-height:56px;text-align:left;cursor:pointer;line-height:1.2}
+.seg button b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px}
+.seg button small{font-size:13px;opacity:.85}
+.seg button[aria-pressed=true]{background:#fff;color:#111}
+.seg button:focus-visible,.top input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.num{display:flex;align-items:center;background:#fff;color:#111;border-radius:8px;height:48px;padding:0 10px}
+.num input{border:0;background:transparent;width:100%;font-size:18px;font-weight:600;color:inherit;outline:0}
+.num span{font-size:14px;color:#555;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:-6px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);overflow:hidden}
+.plate{background:#fff;display:flex;align-items:center;justify-content:center;padding:18px 14px;border-right:1px solid var(--line)}
+.plate img{width:100%;height:auto;max-height:680px;object-fit:contain}
+.facts{padding:18px 20px 20px}
+.facts h3{margin-bottom:2px}
+.sub{font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .k{font-weight:600}
+.row .v{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1;text-align:right;white-space:nowrap}
+.row .v.red{color:var(--red)}
+.row .n{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.row .n.warn{color:var(--warn)}
+.row .n.ok{color:var(--ok)}
+.sagbar{grid-column:1/-1;height:12px;border-radius:6px;background:var(--panel);position:relative;margin-top:6px;border:1px solid var(--line)}
+.sagbar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--red)}
+.sagbar.r i{background:var(--rear)}
+.sagbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tgt{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.tgt input{flex:1}
+.tgt output{white-space:nowrap;color:var(--ink);font-weight:600;min-width:3.5em;text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;height:44px;background:transparent;width:100%;cursor:pointer;--c:var(--red);--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--c) var(--p),var(--line) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c);margin-top:-9px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--c);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--c)}
+input[type=range]:focus-visible{outline:2px solid var(--c);outline-offset:2px;border-radius:4px}
+input[type=range].r{--c:var(--rear)}
+.intro{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:end;margin-bottom:20px}
+.intro p{color:var(--mute);max-width:62ch}
+.btn{border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;min-height:44px;padding:8px 16px;font-weight:600;cursor:pointer}
+.btn.fill{background:var(--red);border-color:var(--red);color:#fff}
+.btn:hover{background:var(--panel)}
+.btn.fill:hover{filter:brightness(1.08);background:var(--red)}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tune{border-top:1px solid var(--line)}
+.tgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.grp{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+.grp h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.grp h3 small{font-family:Barlow,sans-serif;font-weight:500;font-size:14px;color:var(--mute)}
+.cut{background:#fff;border-radius:10px;margin:12px 0 4px;overflow:hidden}
+.cut figcaption{font-size:13px;color:#444;padding:6px 10px 8px}
+.sl{padding:12px 0 10px;border-bottom:1px solid var(--line)}
+.sl:last-child{border-bottom:0}
+.slh{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.slh label{font-weight:600}
+.slh output{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;white-space:nowrap}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:-6px}
+.eff{font-size:15px;margin-top:6px}
+.eff b{color:var(--red)}
+.eff.r b{color:var(--rear)}
+.live{position:sticky;top:12px;border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:var(--panel)}
+.live h3{font-size:22px;margin-bottom:4px}
+.mt{display:grid;grid-template-columns:minmax(7.5em,auto) minmax(0,1fr) minmax(0,1fr);gap:6px 12px;align-items:center;font-size:14px;margin:8px 0 18px}
+.mt .hd{font-weight:600;color:var(--mute);font-size:13px}
+.mt .nm{font-weight:600;white-space:nowrap}
+.mt .nm em{font-style:normal;font-size:12px;color:var(--red);margin-left:4px}
+.bar{position:relative;height:14px;background:var(--bg);border-radius:4px;border:1px solid var(--line)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:3px;transition:width .25s}
+.bar.r i{background:var(--rear)}
+.bar b{position:absolute;left:60%;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.55}
+.bar span{position:absolute;right:2px;top:0;font-size:12px;font-weight:600;line-height:12px;background:var(--bg);border-radius:3px;padding:0 3px}
+.bar span:empty{display:none}
+.fig{position:relative;min-height:220px;margin-bottom:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.cap{font-size:14px;font-weight:600;margin-bottom:2px}
+.mini{display:none}
+.split{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.photo{background:#fff;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.photo figcaption{font-size:13px;color:#444;padding:8px 12px}
+ol.steps{padding-left:1.2em;margin:10px 0 18px}
+ol.steps li{margin-bottom:6px}
+.meas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.mbox{border:1px solid var(--line);border-radius:12px;padding:16px}
+.mbox .f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.fld label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.fld input,.fld select{width:100%;height:44px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
+.fld input:focus-visible,.fld select:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+.res{font-size:15px}
+.res big{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;line-height:1.1}
+.sym{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.symlist{display:flex;flex-direction:column;gap:8px}
+.symlist button{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:48px;padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.symlist button span{font-size:13px;color:var(--mute);white-space:nowrap}
+.symlist button[aria-pressed=true]{border-color:var(--red);box-shadow:inset 4px 0 0 var(--red)}
+.symlist button:focus-visible{outline:2px solid var(--red)}
+.ans{border-radius:14px;background:var(--panel);padding:20px;position:sticky;top:12px}
+.ans ol{padding-left:1.2em;margin:10px 0 16px}
+.dark{background:#141414;color:#f1f1f1}
+.dark .sub,.dark p.m{color:#b0b2b5}
+.dark .btn{border-color:#f1f1f1;color:#f1f1f1}
+.dark .btn:hover{background:#262626}
+.saved{list-style:none;padding:0;margin:12px 0 0}
+.saved li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #333}
+.saved li div{flex:1 1 220px}
+.saved small{display:block;color:#b0b2b5}
+.saved .btn{min-height:40px;padding:6px 12px}
+.svrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.svrow input{flex:1 1 200px;height:44px;border-radius:8px;border:1px solid #444;background:#1e1e1e;color:#f1f1f1;font-size:16px;padding:0 10px}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:start}
+.info ul{padding-left:1.2em;margin:10px 0 0}
+.info li{margin-bottom:6px}
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:20px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:12px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:600}
+.chk input{width:20px;height:20px;accent-color:var(--red)}
+#copyBox{width:100%;min-height:150px;margin-top:10px;font:14px/1.5 ui-monospace,monospace;background:#1e1e1e;color:#f1f1f1;border:1px solid #444;border-radius:8px;padding:10px;display:none}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+@media(max-width:1080px){.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.inputs{grid-template-columns:repeat(3,minmax(0,1fr))}.inputs .tr{grid-column:1/-1}.tgrid,.split,.sym,.info{grid-template-columns:minmax(0,1fr)}.live{position:static}.ans{position:static}.mini{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:12px;font-size:13px}.mini span{border:1px solid var(--line);border-radius:6px;padding:2px 8px;white-space:nowrap}.mini span.u{border-color:var(--ok);color:var(--ok)}.mini span.d{border-color:var(--warn);color:var(--warn)}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.plate{border-right:0;border-bottom:1px solid var(--line)}.plate img{width:auto;max-height:300px}.seg button{min-height:64px;padding:6px}.seg button small{display:none}.inputs{gap:10px}.meas{grid-template-columns:minmax(0,1fr)}.row .v{font-size:26px}.mt{grid-template-columns:minmax(6.5em,auto) minmax(0,1fr) minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="tophead">
+   <h1>Fahrwerk-Setup</h1>
+   <p class="bike">Cube Stereo ONE77 C:68X TM (2023) · 29" DT Swiss FR 571 silber · Hope Pro 5<br>RockShox ZEB Ultimate 180 mm (rot) · Super Deluxe Coil Select+ 230 × 65 mm</p>
+  </div>
+  <div class="inputs">
+   <div class="tr"><span class="lab" id="trLab">Strecke</span>
+    <div class="seg" role="group" aria-labelledby="trLab" id="seg">
+     <button type="button" data-t="dh" aria-pressed="false"><b>Downhill</b><small>z. B. Vallis Hölle</small></button>
+     <button type="button" data-t="enduro" aria-pressed="true"><b>Enduro</b><small>gemischte Trails</small></button>
+     <button type="button" data-t="jump" aria-pressed="false"><b>Jumpline</b><small>Hotshots, Flying Gangster</small></button>
+    </div>
+   </div>
+   <div><label class="lab" for="inW">Fahrergewicht</label><div class="num"><input id="inW" type="number" inputmode="decimal" min="35" max="150" step="1"><span>kg</span></div></div>
+   <div><label class="lab" for="inG">Ausrüstung</label><div class="num"><input id="inG" type="number" inputmode="decimal" min="0" max="25" step="0.5"><span>kg</span></div></div>
+   <div><label class="lab" for="inK">Deine Feder</label><div class="num"><input id="inK" type="number" inputmode="numeric" min="200" max="800" step="25"><span>lb/in</span></div></div>
+  </div>
+ </div>
+</header>
+
+<main>
+<section class="band" aria-labelledby="recH">
+ <div class="wrap">
+  <div class="intro"><h2 id="recH">Grundabstimmung</h2><p id="recSub"></p></div>
+  <div class="cards">
+   <article class="card">
+    <div class="plate"><img src="img/zeb-front-karte.jpg" width="436" height="1214" alt="RockShox ZEB Ultimate in Rot, Frontansicht"></div>
+    <div class="facts">
+     <h3>Gabel · ZEB Ultimate</h3><p class="sub">180 mm Federweg, DebonAir+ Luftfeder, Charger-Dämpfer</p>
+     <div class="row"><span class="k">Luftdruck</span><span class="v red" id="fPsi"></span><span class="n" id="fPsiN"></span></div>
+     <div class="row"><span class="k">SAG</span><span class="v" id="fSagV"></span><div class="sagbar"><i id="fSagBar"></i></div>
+      <div class="tgt"><label for="fSagT">Ziel</label><input type="range" id="fSagT" min="14" max="25" step="1"><output id="fSagO"></output></div>
+      <span class="n">O-Ring-Abstand am Standrohr nach dem Draufstellen</span></div>
+     <div class="row"><span class="k">Bottomless Tokens</span><span class="v" id="fTok"></span><span class="n" id="fTokN"></span></div>
+     <div class="row"><span class="k">Rebound</span><span class="v red" id="fReb"></span><span class="n" id="fRebN"></span></div>
+     <div class="row"><span class="k">Low-Speed-Druckstufe (LSC)</span><span class="v" id="fLsc"></span><span class="n" id="fLscN"></span></div>
+     <div class="row"><span class="k">High-Speed-Druckstufe (HSC)</span><span class="v" id="fHsc"></span><span class="n" id="fHscN"></span></div>
+    </div>
+   </article>
+   <article class="card">
+    <div class="plate"><img src="img/super-deluxe-coil-karte.png" width="416" height="1020" alt="RockShox Super Deluxe Coil mit roter Stahlfeder"></div>
+    <div class="facts">
+     <h3>Dämpfer · Super Deluxe Coil</h3><p class="sub" id="rSub"></p>
+     <div class="row"><span class="k">Passende Feder</span><span class="v red" id="rK"></span><span class="n" id="rKN"></span></div>
+     <div class="row"><span class="k">SAG mit deiner Feder</span><span class="v" id="rSagV"></span><div class="sagbar r"><i id="rSagBar"></i><b id="rSagMark"></b></div>
+      <div class="tgt"><label for="rSagT">Ziel</label><input type="range" id="rSagT" class="r" min="24" max="35" step="1"><output id="rSagO"></output></div>
+      <span class="n" id="rSagN"></span></div>
+     <div class="row"><span class="k">Rebound</span><span class="v red" id="rReb"></span><span class="n" id="rRebN"></span></div>
+     <div class="row" id="rHboRow"><span class="k">Hydraulic Bottom Out</span><span class="v" id="rHbo"></span><span class="n" id="rHboN"></span></div>
+     <div class="row"><span class="k">Hebel / Vorspannung</span><span class="v" id="rLev"></span><span class="n" id="rLevN"></span></div>
+    </div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="band tune" id="tune" aria-labelledby="tuneH">
+ <div class="wrap">
+  <div class="intro"><h2 id="tuneH">Feinabstimmung: schieben und sehen, was passiert</h2><p>Die Regler starten auf deiner Grundabstimmung. Jede Änderung zeigt sofort, wie sich Fahrgefühl, Dämpfungskennlinie und Ausfedern verändern.</p></div>
+  <div class="mini" id="mini" aria-live="polite"></div>
+  <div class="tgrid">
+   <div>
+    <div class="grp">
+     <h3>Gabel <small>ZEB Ultimate</small></h3>
+     <figure class="cut"><img src="img/charger-schnitt.jpg" width="908" height="550" alt="Schnittbild des Charger-Dämpfers, LSC grün und HSC blau markiert"><figcaption>Links das Charger-Dämpferrohr, rechts eingefärbt: grün der Low-Speed-, blau der High-Speed-Druckstufenkreis.</figcaption></figure>
+     <div id="slF"></div>
+    </div>
+    <div class="grp">
+     <h3>Dämpfer <small>Super Deluxe Coil Select+</small></h3>
+     <div id="slR"></div>
+    </div>
+   </div>
+   <aside class="live" aria-label="Live-Auswirkung">
+    <h3>Fahrgefühl</h3>
+    <p class="sub">Strich = deine Grundabstimmung. <span id="keyTxt"></span></p>
+    <div class="mt" id="meters"></div>
+    <p class="cap">Dämpfungskennlinie Gabel</p>
+    <div class="fig"><svg id="dampSvg" role="img" aria-label="Dämpfungskraft über Schaftgeschwindigkeit"></svg></div>
+    <p class="cap">Ausfedern nach einem Schlag</p>
+    <div class="fig"><svg id="rebSvg" role="img" aria-label="Ausfederverhalten von Gabel und Dämpfer"></svg></div>
+    <button class="btn" type="button" id="resetT">Auf Grundabstimmung zurücksetzen</button>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--panel)" aria-labelledby="sagH">
+ <div class="wrap split">
+  <figure class="photo" style="margin:0"><img src="img/zeb-side-oring.jpg" width="860" height="980" alt="ZEB Ultimate in Seitenansicht mit O-Ring am Standrohr"><figcaption>Der O-Ring sitzt am schwarzen Standrohr direkt über der Staubdichtung.</figcaption></figure>
+  <div>
+   <h2 id="sagH">SAG messen und nachjustieren</h2>
+   <ol class="steps">
+    <li>Komplette Fahrausrüstung an: Helm, Schuhe, Protektoren, Rucksack.</li>
+    <li>Dämpferhebel auf <b>Offen</b>, Rebound kurz ganz auf, ein paarmal durchfedern.</li>
+    <li>O-Ring an die Dichtung schieben, Gummiring oder Kabelbinder am Dämpferschaft ebenso.</li>
+    <li>Gabel: in Angriffsposition stehen, Pedale waagerecht. Dämpfer: sitzend, normale Tretposition. Ruhig absteigen, ohne nachzufedern.</li>
+    <li>Abstand messen, unten eintragen, Rebound wieder auf deinen Wert.</li>
+   </ol>
+   <div class="meas">
+    <div class="mbox">
+     <h3>Gabel</h3>
+     <div class="f">
+      <div class="fld"><label for="mF">O-Ring-Abstand</label><input id="mF" type="number" inputmode="decimal" step="1" placeholder="mm"></div>
+      <div class="fld"><label for="mFp">Gefahrener Druck</label><input id="mFp" type="number" inputmode="decimal" step="1" placeholder="psi"></div>
+     </div>
+     <div class="res" id="mFr" aria-live="polite"></div>
+    </div>
+    <div class="mbox">
+     <h3>Dämpfer</h3>
+     <div class="f">
+      <div class="fld"><label for="mR">Ring am Schaft</label><input id="mR" type="number" inputmode="decimal" step="0.5" placeholder="mm"></div>
+      <div class="fld"><label for="mRk">Feder</label><input id="mRk" type="number" inputmode="numeric" step="25" placeholder="lb/in"></div>
+     </div>
+     <div class="res" id="mRr" aria-live="polite"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="symH">
+ <div class="wrap">
+  <div class="intro"><h2 id="symH">Problemlöser</h2><p>Was fühlst du auf der Strecke? Tippe ein Symptom an. Ändere immer nur eine Sache um 1–2 Klicks und teste auf demselben Abschnitt.</p></div>
+  <div class="sym">
+   <div class="symlist" id="symList"></div>
+   <div class="ans" id="symAns" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" aria-labelledby="saveH">
+ <div class="wrap info">
+  <div>
+   <h2 id="saveH">Meine Setups</h2>
+   <p class="m" style="margin-top:6px">Speichere ein Setup pro Strecke oder Bikepark. Gespeichert wird nur in diesem Browser.</p>
+   <div class="svrow"><label class="lab" for="svName" style="position:absolute;left:-9999px">Name des Setups</label><input id="svName" type="text" placeholder="z. B. Winterberg – Jumpline"><button class="btn fill" type="button" id="svBtn">Speichern</button><button class="btn" type="button" id="cpBtn">Setup-Zettel kopieren</button></div>
+   <textarea id="copyBox" readonly aria-label="Setup-Zettel"></textarea>
+   <ul class="saved" id="saved"></ul>
+  </div>
+  <div>
+   <figure class="photo" style="margin:0;background:#fff"><img src="img/charger-animation.gif" width="1024" height="714" alt="Animation des Charger-Dämpfers beim Einfedern" loading="lazy"><figcaption>Charger-Dämpfer bei der Arbeit: Öl wird durch die Druckstufenventile (rot) gepresst.</figcaption></figure>
+   <ul>
+    <li><b>Klicks zählen:</b> Rebound ab ganz zu (Uhrzeigersinn, Schildkröte), Druckstufen ab ganz offen (gegen den Uhrzeigersinn, −).</li>
+    <li><b>Reihenfolge:</b> Reifendruck, dann SAG (Druck/Feder), dann Rebound, zuletzt Druckstufe und Tokens.</li>
+    <li><b>Druck ±5 psi</b> geändert? Rebound der Gabel 1–2 Klicks mitziehen.</li>
+    <li><b>Vorspannung</b> am Coil nur so weit, dass die Feder nicht klappert, höchstens etwa eine Umdrehung. SAG über die Federhärte einstellen.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" aria-labelledby="setH">
+ <div class="wrap split">
+  <figure class="photo" style="margin:0"><img src="img/gabel-detail.png" width="1344" height="794" alt="Transparentes Gabel-Casting, Detail des unteren Endes" loading="lazy"><figcaption>Unteres Ende des Gabelbeins im Detail.</figcaption></figure>
+  <div>
+   <h2 id="setH">Bike und Klickzahlen</h2>
+   <p class="sub" style="margin-top:6px">Klickzahlen ändern sich je nach Modelljahr und Dämpferversion. Dreh einmal von Anschlag zu Anschlag und trag deine Werte ein, dann stimmen alle Empfehlungen.</p>
+   <details open>
+    <summary>Einstellungen</summary>
+    <div class="setg">
+     <div class="fld"><label for="cfT">Federweg Gabel (mm)</label><input id="cfT" type="number" data-s="fTravel"></div>
+     <div class="fld"><label for="crT">Federweg Heck (mm)</label><input id="crT" type="number" data-s="rTravel"></div>
+     <div class="fld"><label for="cSt">Dämpferhub (mm)</label><input id="cSt" type="number" data-s="stroke"></div>
+     <div class="fld"><label for="cFR">Rebound Gabel, Klicks</label><input id="cFR" type="number" data-s="fReb"></div>
+     <div class="fld"><label for="cFL">LSC Gabel, Klicks</label><input id="cFL" type="number" data-s="fLsc"></div>
+     <div class="fld"><label for="cFH">HSC Gabel, Klicks</label><input id="cFH" type="number" data-s="fHsc"></div>
+     <div class="fld"><label for="cMT">Max. Tokens</label><input id="cMT" type="number" data-s="maxTok"></div>
+     <div class="fld"><label for="cRR">Rebound Dämpfer, Klicks</label><input id="cRR" type="number" data-s="rReb"></div>
+     <div class="fld"><label for="cB">Gewicht aufs Heck (%)</label><input id="cB" type="number" data-s="bias"></div>
+     <label class="chk"><input type="checkbox" id="cHbo"> HBO am Dämpfer einstellbar</label>
+    </div>
+    <button class="btn" type="button" id="resetS" style="margin-top:14px">Werkseinstellungen der App</button>
+   </details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band foot"><div class="wrap">Alle Werte sind Startwerte aus Faustformeln (Übersetzung Hinterbau ≈ Federweg ÷ Hub, Luftdruck nach Fahrergewicht). Die Drucktabelle am Gabelbein und RockShox Trailhead gehen vor. Nach jeder Änderung erst auf bekannter Strecke testen.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=0)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
+const TR={
+ dh:{name:'Downhill',fSag:18,rSag:32,lsc:.45,hsc:.6,fA:.05,rA:.05,tok:2,hbo:3,key:['Grip','Ruhe','Durchschlag'],txt:'Steil und ruppig: mehr Stütze vorne gegen Abtauchen, viel Traktion hinten, schneller Rebound gegen Packing auf Schlagfolgen.'},
+ enduro:{name:'Enduro',fSag:20,rSag:30,lsc:.4,hsc:.4,fA:0,rA:0,tok:2,hbo:2,key:['Grip','Komfort','Stütze'],txt:'Ausgewogen: feines Ansprechen und Grip auf Wurzeln, genug Reserven für Drops und Tretpassagen.'},
+ jump:{name:'Jumpline',fSag:16,rSag:27,lsc:.6,hsc:.8,fA:-.08,rA:-.1,tok:3,hbo:4,key:['Pop','Durchschlag','Stütze'],txt:'Straff und kontrolliert: wenig SAG für Pop am Kicker, langsamerer Rebound gegen Kicken, viel Endprogression für Landungen.'}
+};
+const DEF={track:'enduro',w:80,gear:7,spring:350,fSag:20,rSag:30,fTravel:180,rTravel:170,stroke:65,fReb:20,fLsc:15,fHsc:5,rReb:15,hboOn:true,maxTok:4,bias:65};
+const S=Object.assign({},DEF);
+try{const s=JSON.parse(localStorage.getItem('fw-one77')||'null');if(s)Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('fw-one77',JSON.stringify(S))}catch(e){}};
+let T={},R={},grp='f';
+
+const W=()=>S.w+S.gear;
+const psiFor=sag=>Math.round((0.98*W()+4)*Math.pow(20/sag,0.6));
+const fRebFor=psi=>Math.round(S.fReb*clamp(0.78-(psi-60)/160+TR[S.track].fA,.1,.95));
+const rRebFor=k=>Math.round(S.rReb*clamp(0.88-(k-300)/420+TR[S.track].rA,.1,.95));
+const LR=()=>S.rTravel/S.stroke;
+const wheelLoad=()=>W()*2.2046*S.bias/100*LR();
+const sagFrac=k=>wheelLoad()/(S.stroke/25.4*k);
+const kFor=sag=>wheelLoad()/(S.stroke/25.4*sag/100);
+const nmm=lb=>lb*0.175127;
+
+function rec(){
+ const t=TR[S.track],w=W(),wa=(w-80)/300,psi=psiFor(S.fSag);
+ return {psi,tok:clamp(t.tok+(w>95?1:0)-(w<62?1:0),0,S.maxTok),
+  lsc:clamp(Math.round(S.fLsc*(t.lsc+wa)),0,S.fLsc),hsc:clamp(Math.round(S.fHsc*(t.hsc+wa)),0,S.fHsc),
+  reb:fRebFor(psi),kx:kFor(S.rSag),k:Math.round(kFor(S.rSag)/25)*25,rreb:rRebFor(S.spring),hbo:clamp(t.hbo+(w>95?1:0),0,5)};
+}
+function initT(){R=rec();T={psi:R.psi,tok:R.tok,lsc:R.lsc,hsc:R.hsc,reb:R.reb,k:S.spring,rreb:R.rreb,hbo:R.hbo}}
+
+/* ---------- Empfehlungskarten ---------- */
+function renderRec(){
+ const t=TR[S.track],w=W();
+ $('recH').textContent='Grundabstimmung '+t.name;
+ $('recSub').textContent=t.txt+' Fahrgewicht gesamt '+fmt(w,1)+' kg.';
+ $('fPsi').textContent=R.psi+' psi';
+ $('fPsiN').textContent='≈ '+fmt(R.psi*0.0689476,1)+' bar · mit Dämpferpumpe, Gabel ausgefedert';
+ const sm=S.fTravel*S.fSag/100;
+ $('fSagV').textContent=S.fSag+' % · '+fmt(sm)+' mm';
+ $('fSagBar').style.width=S.fSag+'%';
+ $('fSagT').value=S.fSag;$('fSagO').textContent=S.fSag+' %';fill($('fSagT'));
+ $('fTok').textContent=R.tok;
+ $('fTokN').textContent=S.track==='jump'?'Mehr Endprogression für große Landungen · max. '+S.maxTok:'Volumenspacer in der Luftkammer · max. '+S.maxTok;
+ $('fReb').textContent=R.reb+' / '+S.fReb;
+ $('fRebN').textContent='Klicks ab ganz zu (Schildkröte) · Einsteller unten am Gabelbein';
+ $('fLsc').textContent=R.lsc+' / '+S.fLsc;
+ $('fLscN').textContent='Klicks ab ganz offen · Stütze beim Bremsen, in Anliegern, am Kicker';
+ $('fHsc').textContent=R.hsc+' / '+S.fHsc;
+ $('fHscN').textContent='Klicks ab ganz offen · Reserven bei Landungen und Steinfeldern';
+
+ $('rSub').textContent='230 × 65 mm · '+S.rTravel+' mm Hinterbau · Übersetzung ≈ '+fmt(LR(),2)+' : 1';
+ const k50=Math.round(R.kx/50)*50;
+ $('rK').textContent=R.k+' lb';
+ $('rKN').textContent='≈ '+fmt(nmm(R.k),0)+' N/mm für '+S.rSag+' % SAG · RockShox-Federn gibt es in 50er-Schritten: '+k50+' lb';
+ const sf=sagFrac(S.spring),sp=sf*100;
+ $('rSagV').textContent=fmt(sp)+' % · '+fmt(sf*S.stroke,1)+' mm';
+ $('rSagBar').style.width=clamp(sp,0,100)+'%';
+ $('rSagMark').style.left=S.rSag+'%';
+ $('rSagT').value=S.rSag;$('rSagO').textContent=S.rSag+' %';fill($('rSagT'));
+ const n=$('rSagN'),diff=sp-S.rSag;
+ if(Math.abs(diff)<=2){n.className='n ok';n.textContent='Deine '+S.spring+'-lb-Feder passt. Am Hinterrad ≈ '+fmt(sf*S.rTravel)+' mm SAG.'}
+ else if(diff>0){n.className='n warn';n.textContent='Zu weich für '+S.rSag+' %: Heck sitzt tief. Härtere Feder nehmen, nicht Vorspannung erhöhen.'}
+ else{n.className='n warn';n.textContent='Zu hart für '+S.rSag+' %: weniger Grip und Komfort. Weichere Feder nehmen.'}
+ $('rReb').textContent=R.rreb+' / '+S.rReb;
+ $('rRebN').textContent='Klicks ab ganz zu, passend zu deiner '+S.spring+'-lb-Feder';
+ $('rHboRow').hidden=!S.hboOn;
+ $('rHbo').textContent=R.hbo+' / 5';
+ $('rHboN').textContent='Klicks ab ganz offen · wirkt in den letzten ~20 % des Hubs · 3-mm-Inbus';
+ $('rLev').textContent='Offen';
+ $('rLevN').textContent='Bergab immer offen, Pedal-Stellung nur bergauf · Vorspannung: Feder spielfrei, max. 1 Umdrehung';
+}
+
+/* ---------- Regler ---------- */
+const SL=[
+ {id:'psi',g:'f',lab:'Luftdruck',min:()=>40,max:()=>150,step:1,lo:'weicher',hi:'härter',out:v=>v+' psi',
+  what:'Grundhärte der Luftfeder, bestimmt den SAG.',
+  up:'Gabel steht höher im Federweg: weniger SAG, mehr Stütze in Steilstücken und mehr Reserven bei Landungen, dafür weniger feinfühlig.',
+  dn:'Gabel sitzt tiefer, spricht feiner an und hat mehr Grip, taucht aber beim Bremsen weiter ein und schlägt leichter durch.'},
+ {id:'tok',g:'f',lab:'Bottomless Tokens',min:()=>0,max:()=>S.maxTok,step:1,lo:'linearer',hi:'progressiver',out:v=>v+(v===1?' Token':' Tokens'),
+  what:'Tokens verkleinern die Luftkammer und wirken nur am Ende des Federwegs.',
+  up:'Mehr Endprogression: harte Landungen und Drops werden weicher abgefangen, der Anfang des Federwegs bleibt gleich. Zu viele: Federweg wird nicht mehr genutzt.',
+  dn:'Linearer: mehr nutzbarer Federweg, aber im letzten Drittel schlägt die Gabel leichter durch.'},
+ {id:'lsc',g:'f',lab:'Low-Speed-Druckstufe (LSC)',min:()=>0,max:()=>S.fLsc,step:1,lo:'offen',hi:'zu',out:v=>v+' / '+S.fLsc,
+  what:'Langsame Bewegungen: Bremsen, Gewichtsverlagerung, Anlieger, Absprünge.',
+  up:'Mehr Stütze: weniger Eintauchen beim Bremsen, in Anliegern und beim Abdrücken am Kicker. Zu viel: Grip auf kleinen Unebenheiten geht verloren.',
+  dn:'Gabel bewegt sich freier: mehr Grip und Komfort, aber sie taucht beim Bremsen und in Kompressionen tiefer ein.'},
+ {id:'hsc',g:'f',lab:'High-Speed-Druckstufe (HSC)',min:()=>0,max:()=>S.fHsc,step:1,lo:'offen',hi:'zu',out:v=>v+' / '+S.fHsc,
+  what:'Schnelle Bewegungen: Steine, Wurzeln, Kanten, harte Landungen.',
+  up:'Mehr Widerstand bei schnellen Schlägen: Landungen und Steinfelder mit mehr Reserven. Zu viel: Schläge kommen hart in Händen und Unterarmen an.',
+  dn:'Schnelle Schläge werden weicher geschluckt (Wurzelteppiche, Bremswellen), bei großen Landungen schlägt die Gabel eher durch.'},
+ {id:'reb',g:'f',lab:'Rebound Gabel',min:()=>0,max:()=>S.fReb,step:1,lo:'langsamer',hi:'schneller',out:v=>v+' / '+S.fReb,
+  what:'Wie schnell die Gabel nach dem Einfedern wieder ausfedert. Gezählt ab ganz zu.',
+  up:'Federt schneller aus: mehr Pop und schnelle Erholung auf Schlagfolgen. Zu schnell: Vorderrad springt, das Bike wird nervös.',
+  dn:'Federt langsamer aus: ruhiger und kontrollierter. Zu langsam: Die Gabel packt auf Schlagfolgen, sinkt tiefer und wird hart.'},
+ {id:'k',g:'r',lab:'Federhärte',min:()=>250,max:()=>700,step:25,lo:'weicher',hi:'härter',out:v=>v+' lb',
+  what:'Federhärte in lb/in, steht auf der Feder. Sie bestimmt den SAG.',
+  up:'Härtere Feder: weniger SAG, Heck steht höher, mehr Pop und Stütze in Anliegern und bei Landungen. Braucht langsameren Rebound.',
+  dn:'Weichere Feder: mehr SAG und Traktion, aber das Heck sitzt tiefer und Durchschläge kommen früher. Braucht schnelleren Rebound.'},
+ {id:'rreb',g:'r',lab:'Rebound Dämpfer',min:()=>0,max:()=>S.rReb,step:1,lo:'langsamer',hi:'schneller',out:v=>v+' / '+S.rReb,
+  what:'Wie schnell der Hinterbau wieder ausfedert. Gezählt ab ganz zu.',
+  up:'Hinterbau federt schneller aus: mehr Pop am Absprung. Zu schnell: Hinterrad kickt am Kicker und wirft dich nach vorne.',
+  dn:'Hinterbau federt langsamer aus: satter bei Landungen. Zu langsam: Das Heck packt auf Wurzelpassagen und verliert Grip.'},
+ {id:'hbo',g:'r',lab:'Hydraulic Bottom Out',min:()=>0,max:()=>5,step:1,lo:'offen',hi:'zu',out:v=>v+' / 5',
+  what:'Endanschlag-Dämpfung in den letzten ~20 % des Hubs.',
+  up:'Mehr Widerstand am Hubende: weichere Durchschläge bei Drops und Flat-Landungen, der Rest des Federwegs bleibt gleich.',
+  dn:'Weniger Endwiderstand: voller Hub leichter erreichbar, bei großen Landungen deutlich spürbarer Durchschlag.'}
+];
+function fill(el){const a=+el.min,b=+el.max;el.style.setProperty('--p',((+el.value-a)/(b-a||1)*100)+'%')}
+function recOf(id){return id==='reb'?fRebFor(T.psi):id==='rreb'?rRebFor(T.k):R[id]}
+function buildSliders(){
+ for(const g of ['f','r']){
+  $(g==='f'?'slF':'slR').innerHTML=SL.filter(s=>s.g===g&&!(s.id==='hbo'&&!S.hboOn)).map(s=>
+   '<div class="sl"><div class="slh"><label for="s-'+s.id+'">'+s.lab+'</label><output id="o-'+s.id+'"></output></div>'+
+   '<input type="range" id="s-'+s.id+'" class="'+(g==='r'?'r':'')+'" min="'+s.min()+'" max="'+s.max()+'" step="'+s.step+'" data-k="'+s.id+'">'+
+   '<div class="ends"><span>'+s.lo+'</span><span>'+s.hi+'</span></div><p class="eff'+(g==='r'?' r':'')+'" id="e-'+s.id+'"></p></div>').join('');
+ }
+ document.querySelectorAll('.sl input').forEach(el=>el.addEventListener('input',()=>{T[el.dataset.k]=+el.value;grp=SL.find(s=>s.id===el.dataset.k).g;updT()}));
+}
+function updT(){
+ for(const s of SL){
+  const el=$('s-'+s.id);if(!el)continue;
+  const v=T[s.id];el.value=v;fill(el);
+  $('o-'+s.id).textContent=s.out(v);
+  const r=recOf(s.id),d=v-r,unit=s.id==='psi'?' psi':s.id==='k'?' lb':(Math.abs(d)===1?' Klick':' Klicks');
+  let h;
+  if(d===0)h='<b>Grundabstimmung.</b> '+s.what;
+  else h='<b>'+(d>0?'+':'−')+Math.abs(d)+unit+':</b> '+(d>0?s.up:s.dn);
+  if(s.id==='reb')h+=' Bei '+T.psi+' psi passt '+r+'.';
+  if(s.id==='rreb')h+=' Zur '+T.k+'-lb-Feder passt '+r+'.';
+  if(s.id==='psi'&&Math.abs(d)>=5)h+=' Rebound dann 1–2 Klicks anpassen.';
+  if(s.id==='k')h+=' SAG damit ≈ '+fmt(sagFrac(v)*100)+' %.';
+  $('e-'+s.id).innerHTML=h;
+ }
+ renderMeters();drawDamp();drawReb();
+}
+
+/* ---------- Fahrgefühl ---------- */
+const MN=['Stütze','Komfort','Grip','Durchschlag','Pop','Ruhe'];
+function meters(){
+ const dP=T.psi/R.psi-1,dT=T.tok-R.tok,dL=(T.lsc-R.lsc)/S.fLsc,dH=(T.hsc-R.hsc)/S.fHsc,dR=(T.reb-fRebFor(T.psi))/S.fReb;
+ const dK=T.k/R.k-1,dB=S.hboOn?(T.hbo-R.hbo)/5:0,dQ=(T.rreb-rRebFor(T.k))/S.rReb;
+ const f=[60+180*dP+70*dL+30*dH+4*dT,60-150*dP-35*dL-80*dH-3*dT,60-80*dP-45*dL-30*dH-110*Math.abs(dR),60+160*dP+20*dL+60*dH+12*dT,60+90*dP+40*dL+90*dR,60-140*Math.max(dR,0)-70*Math.max(-dR,0)];
+ const r=[60+160*dK+15*dB,60-140*dK-20*dB,60-70*dK-110*Math.abs(dQ),60+150*dK+70*dB,60+90*dK+90*dQ,60-140*Math.max(dQ,0)-70*Math.max(-dQ,0)];
+ const c=v=>Math.round(clamp(v,4,96));
+ return {f:f.map(c),r:r.map(c)};
+}
+function renderMeters(){
+ const m=meters(),key=TR[S.track].key;
+ $('keyTxt').textContent='Wichtig für '+TR[S.track].name+': '+key.join(', ')+'.'+(Math.abs(T.k-R.k)>=25?' Das Heck weicht ab, weil die '+T.k+'-lb-Feder nicht zur Empfehlung von '+R.k+' lb passt.':'');
+ const bar=(v,cl)=>{const d=v-60;return '<div class="bar'+cl+'"><i style="width:'+v+'%"></i><b></b><span>'+(d?(d>0?'+':'−')+Math.abs(d):'')+'</span></div>'};
+ $('meters').innerHTML='<span></span><span class="hd">Gabel</span><span class="hd">Dämpfer</span>'+MN.map((n,i)=>
+  '<span class="nm">'+n+(key.includes(n)?'<em>wichtig</em>':'')+'</span>'+bar(m.f[i],'')+bar(m.r[i],' r')).join('');
+ const src=grp==='f'?m.f:m.r;
+ $('mini').innerHTML='<span>'+(grp==='f'?'Gabel':'Dämpfer')+'</span>'+MN.map((n,i)=>{const d=src[i]-60;return '<span class="'+(d>3?'u':d<-3?'d':'')+'">'+n+' '+(d>0?'+':d<0?'−':'±')+Math.abs(d)+'</span>'}).join('');
+}
+
+/* ---------- Grafiken ---------- */
+const css=v=>getComputedStyle(document.body).getPropertyValue(v).trim();
+function curve(l,h){const fl=l/S.fLsc,fh=h/S.fHsc,cL=0.8+2.6*fl,cH=0.2+1.1*fh,v0=0.5;return v=>v<=v0?cL*v:cL*v0+cH*(v-v0)}
+function drawDamp(){
+ const s=$('dampSvg'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const m={l:14,r:14,t:16,b:40},pw=Wd-m.l-m.r,ph=H-m.t-m.b,vmax=2.2,ymax=curve(S.fLsc,S.fHsc)(vmax)*1.05;
+ const X=v=>m.l+v/vmax*pw,Y=f=>m.t+ph-f/ymax*ph;
+ const path=fn=>{let d='';for(let i=0;i<=60;i++){const v=i/60*vmax;d+=(i?'L':'M')+X(v).toFixed(1)+' '+Y(fn(v)).toFixed(1)}return d};
+ const narrow=Wd<420;
+ s.innerHTML='<rect x="'+m.l+'" y="'+m.t+'" width="'+(X(0.5)-m.l)+'" height="'+ph+'" fill="'+css('--line')+'" opacity=".55"/>'+
+  '<line x1="'+m.l+'" x2="'+(Wd-m.r)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph)+'" stroke="'+css('--mute')+'"/>'+
+  '<path d="'+path(curve(R.lsc,R.hsc))+'" fill="none" stroke="'+css('--ink')+'" stroke-width="1.5" stroke-dasharray="5 4" opacity=".6"/>'+
+  '<path d="'+path(curve(T.lsc,T.hsc))+'" fill="none" stroke="'+css('--red')+'" stroke-width="3.5" stroke-linecap="round"/>'+
+  '<text x="'+(m.l+4)+'" y="'+(m.t+ph+18)+'">langsam</text>'+
+  '<text x="'+(m.l+4)+'" y="'+(m.t+ph+34)+'">'+(narrow?'Bremsen, Kicker':'Bremsen · Anlieger · Kicker')+'</text>'+
+  '<text x="'+(Wd-m.r)+'" y="'+(m.t+ph+18)+'" text-anchor="end">schnell</text>'+
+  '<text x="'+(Wd-m.r)+'" y="'+(m.t+ph+34)+'" text-anchor="end">'+(narrow?'Steine, Landungen':'Wurzeln · Steine · Landungen')+'</text>'+
+  '<text x="'+(m.l+8)+'" y="'+(m.t+14)+'">Dämpfungskraft</text>'+
+  '<text x="'+(Wd-m.r)+'" y="'+(m.t+14)+'" text-anchor="end" style="fill:'+css('--red')+'">aktuell</text>'+
+  '<text x="'+(Wd-m.r)+'" y="'+(m.t+30)+'" text-anchor="end">gestrichelt: Grundabstimmung</text>';
+}
+function resp(z,t){const w=14;if(z<0.999){const wd=w*Math.sqrt(1-z*z);return Math.exp(-z*w*t)*(Math.cos(wd*t)+z/Math.sqrt(1-z*z)*Math.sin(wd*t))}if(z<1.001)return (1+w*t)*Math.exp(-w*t);const q=Math.sqrt(z*z-1),r1=-w*(z-q),r2=-w*(z+q);return (r2*Math.exp(r1*t)-r1*Math.exp(r2*t))/(r2-r1)}
+const zeta=(c,r,n)=>clamp(1+1.8*(r-c)/n,0.25,2.5);
+function drawReb(){
+ const s=$('rebSvg'),Wd=s.clientWidth,H=s.clientHeight;if(!Wd)return;
+ const zf=zeta(T.reb,fRebFor(T.psi),S.fReb),zr=zeta(T.rreb,rRebFor(T.k),S.rReb);
+ let lo=0;for(let i=0;i<=80;i++){const t=i/80*0.7;lo=Math.min(lo,resp(zf,t),resp(zr,t))}
+ const m={l:14,r:84,t:18,b:30},pw=Wd-m.l-m.r,ph=H-m.t-m.b,tmax=0.7,y0=Math.min(-0.2,lo-0.06);
+ const X=t=>m.l+t/tmax*pw,Y=y=>m.t+(1-y)/(1-y0)*ph;
+ const path=z=>{let d='';for(let i=0;i<=80;i++){const t=i/80*tmax;d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(resp(z,t)).toFixed(1)}return d};
+ const end=z=>Y(resp(z,tmax));
+ let yf=end(zf),yr=end(zr);if(Math.abs(yf-yr)<16){const mid=(yf+yr)/2;yf=mid-8;yr=mid+8}
+ const lbl=z=>z<0.75?'kickt':z>1.45?'packt':'ok';
+ s.innerHTML='<line x1="'+m.l+'" x2="'+(m.l+pw)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="'+css('--mute')+'"/>'+
+  '<text x="'+(m.l+pw*0.3)+'" y="'+(m.t+2)+'">eingefedert</text>'+
+  '<text x="'+(m.l+4)+'" y="'+(Y(0)+16)+'">ausgefedert</text>'+
+  '<text x="'+(m.l+pw)+'" y="'+(H-6)+'" text-anchor="end">0,7 s</text>'+
+  '<path d="'+path(1)+'" fill="none" stroke="'+css('--ink')+'" stroke-width="1.5" stroke-dasharray="5 4" opacity=".5"/>'+
+  '<text x="'+(m.l+pw)+'" y="'+(m.t+2)+'" text-anchor="end">gestrichelt: passend</text>'+
+  '<path d="'+path(zr)+'" fill="none" stroke="'+css('--rear')+'" stroke-width="3" stroke-linecap="round"/>'+
+  '<path d="'+path(zf)+'" fill="none" stroke="'+css('--red')+'" stroke-width="3" stroke-linecap="round"/>'+
+  '<text x="'+(m.l+pw+8)+'" y="'+(yf+4)+'" style="fill:'+css('--red')+'">Gabel '+lbl(zf)+'</text>'+
+  '<text x="'+(m.l+pw+8)+'" y="'+(yr+4)+'" style="fill:'+css('--rear')+'">Heck '+lbl(zr)+'</text>';
+}
+const roD=new ResizeObserver(()=>drawDamp());roD.observe($('dampSvg'));
+const roR=new ResizeObserver(()=>drawReb());roR.observe($('rebSvg'));
+
+/* ---------- SAG messen ---------- */
+function measure(){
+ const fm=parseFloat($('mF').value),fp=parseFloat($('mFp').value)||R.psi,o=$('mFr');
+ if(fm>0){const pc=fm/S.fTravel*100,np=Math.round(fp*Math.pow(pc/S.fSag,0.6)),d=pc-S.fSag;
+  o.innerHTML='<big>'+fmt(pc,1)+' % SAG</big>'+(Math.abs(d)<=1.5?'Passt zum Ziel von '+S.fSag+' %.':(d>0?'Zu viel SAG':'Zu wenig SAG')+' – Ziel '+S.fSag+' % ('+fmt(S.fTravel*S.fSag/100)+' mm): Druck auf ca. <b>'+np+' psi</b>, dann neu messen.')}
+ else o.textContent='Abstand eintragen. Ziel: '+fmt(S.fTravel*S.fSag/100)+' mm ('+S.fSag+' %).';
+ const rm=parseFloat($('mR').value),rk=parseFloat($('mRk').value)||S.spring,q=$('mRr');
+ if(rm>0){const pc=rm/S.stroke*100,nk=Math.round(rk*pc/S.rSag/25)*25,d=pc-S.rSag;
+  q.innerHTML='<big>'+fmt(pc,1)+' % SAG</big>'+(Math.abs(d)<=1.5?'Passt zum Ziel von '+S.rSag+' %.':(d>0?'Zu viel SAG':'Zu wenig SAG')+' – Ziel '+S.rSag+' % ('+fmt(S.stroke*S.rSag/100,1)+' mm am Schaft): Feder mit ca. <b>'+nk+' lb</b>.')}
+ else q.textContent='Abstand am Dämpferschaft eintragen. Ziel: '+fmt(S.stroke*S.rSag/100,1)+' mm ('+S.rSag+' %).';
+}
+['mF','mFp','mR','mRk'].forEach(i=>$(i).addEventListener('input',measure));
+
+/* ---------- Problemlöser ---------- */
+const SY=[
+ {q:'Gabel taucht beim Bremsen und in Steilstücken weg',g:'Gabel',s:['LSC 2 Klicks zu.','Reicht das nicht: Druck +4 psi und Rebound 1 Klick langsamer.','SAG prüfen, für Steilstücke 17–19 %.'],d:{lsc:2}},
+ {q:'Gabel schlägt bei Landungen durch',g:'Gabel',s:['Einen Token mehr.','HSC 1 Klick zu.','Erst danach Druck +3–5 psi.'],d:{tok:1,hsc:1}},
+ {q:'Harte Schläge in den Händen auf Wurzeln und Steinen',g:'Gabel',s:['HSC 1 Klick auf.','LSC 2 Klicks auf.','Rebound 1 Klick schneller: eine zu langsame Gabel packt und wird hart.'],d:{hsc:-1,lsc:-2,reb:1}},
+ {q:'Federweg der Gabel wird nie ausgenutzt',g:'Gabel',s:['Einen Token raus.','HSC 1 Klick auf.','Auf Jumplines sind 10–15 mm Rest am O-Ring normal.'],d:{tok:-1,hsc:-1}},
+ {q:'Vorderrad schiebt in flachen Kurven',g:'Gabel',s:['Druck −4 psi.','LSC 2 Klicks auf.','Balance prüfen: Gabel-SAG etwa 10 Prozentpunkte unter dem Heck-SAG.'],d:{psi:-4,lsc:-2}},
+ {q:'Arm-Pump auf langen Abfahrten',g:'Gabel',s:['HSC 1 Klick auf.','Rebound 1 Klick schneller.','Zu viel Druck macht die Gabel hart: SAG nachmessen.'],d:{hsc:-1,reb:1}},
+ {q:'Hinterrad kickt am Absprung',g:'Heck',s:['Rebound Dämpfer 2 Klicks langsamer.','Gabel-Rebound gleich lassen oder 1 Klick langsamer.','Am Kicker drücken statt am Lenker ziehen.'],d:{rreb:-2}},
+ {q:'Heck sackt auf Schlagfolgen immer tiefer',g:'Heck',s:['Rebound Dämpfer 2 Klicks schneller.','SAG über 33 %: härtere Feder.'],d:{rreb:2}},
+ {q:'Heck schlägt bei Drops und Flat-Landungen durch',g:'Heck',s:['HBO 2 Klicks zu (falls einstellbar).','Weiter Durchschläge: Feder +25 bis +50 lb.'],d:{hbo:2}},
+ {q:'Heck sitzt tief und wirkt schwammig in Anliegern',g:'Heck',s:['Feder +50 lb.','Rebound 1 Klick langsamer.','Vorspannung ist kein Ersatz für die richtige Feder.'],d:{k:50,rreb:-1}}
+];
+let symI=0;
+function renderSym(){
+ $('symList').innerHTML=SY.map((y,i)=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===symI)+'">'+y.q+'<span>'+y.g+'</span></button>').join('');
+ const y=SY[symI];
+ $('symAns').innerHTML='<h3>'+y.q+'</h3><ol>'+y.s.map(x=>'<li>'+x+'</li>').join('')+'</ol><button class="btn fill" type="button" id="symApply">In der Feinabstimmung ausprobieren</button>';
+}
+$('symList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;symI=+b.dataset.i;renderSym()});
+$('symAns').addEventListener('click',e=>{if(e.target.id!=='symApply')return;const d=SY[symI].d;
+ for(const k in d){const s=SL.find(x=>x.id===k);if(k==='hbo'&&!S.hboOn)continue;T[k]=clamp(T[k]+d[k],s.min(),s.max());grp=s.g}
+ updT();$('tune').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+
+/* ---------- Setups ---------- */
+const SK='fw-one77-setups';
+const loadSv=()=>{try{return JSON.parse(localStorage.getItem(SK)||'[]')}catch(e){return []}};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sheet(){
+ const d=new Date().toLocaleDateString('de-DE');
+ return 'Fahrwerk-Setup '+TR[S.track].name+' – '+d+'\nFahrer '+fmt(S.w,1)+' kg + '+fmt(S.gear,1)+' kg Ausrüstung\n'+
+  'ZEB Ultimate '+S.fTravel+' mm: '+T.psi+' psi, '+T.tok+' Tokens, LSC '+T.lsc+'/'+S.fLsc+' ab offen, HSC '+T.hsc+'/'+S.fHsc+' ab offen, Rebound '+T.reb+'/'+S.fReb+' ab zu, SAG-Ziel '+S.fSag+' % ('+fmt(S.fTravel*S.fSag/100)+' mm)\n'+
+  'Super Deluxe Coil: Feder '+T.k+' lb, Rebound '+T.rreb+'/'+S.rReb+' ab zu'+(S.hboOn?', HBO '+T.hbo+'/5':'')+', SAG-Ziel '+S.rSag+' % ('+fmt(S.stroke*S.rSag/100,1)+' mm am Schaft)';
+}
+function renderSv(){
+ const L=loadSv();
+ $('saved').innerHTML=L.length?L.map((x,i)=>'<li><div><b>'+esc(x.name)+'</b><small>'+esc(x.date)+' · '+esc(TR[x.S.track]?TR[x.S.track].name:'')+' · '+esc(x.T.psi)+' psi · Feder '+esc(x.T.k)+' lb</small></div><button class="btn" type="button" data-l="'+i+'">Laden</button><button class="btn" type="button" data-d="'+i+'">Löschen</button></li>').join(''):'<li><div><small>Noch keine Setups gespeichert.</small></div></li>';
+}
+$('svBtn').addEventListener('click',()=>{const L=loadSv(),now=new Date();
+ L.unshift({name:$('svName').value.trim()||TR[S.track].name+' '+now.toLocaleDateString('de-DE'),date:now.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}),S:Object.assign({},S),T:Object.assign({},T)});
+ try{localStorage.setItem(SK,JSON.stringify(L.slice(0,40)))}catch(e){}$('svName').value='';renderSv()});
+$('saved').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const L=loadSv();
+ if(b.dataset.d!=null){L.splice(+b.dataset.d,1);try{localStorage.setItem(SK,JSON.stringify(L))}catch(e){}renderSv();return}
+ const x=L[+b.dataset.l];if(!x)return;Object.assign(S,x.S);save();R=rec();T=Object.assign({},x.T);syncInputs();buildSliders();renderRec();updT();measure();$('tune').scrollIntoView()});
+$('cpBtn').addEventListener('click',async()=>{const t=sheet(),box=$('copyBox');box.value=t;
+ try{await navigator.clipboard.writeText(t);$('cpBtn').textContent='Kopiert';setTimeout(()=>$('cpBtn').textContent='Setup-Zettel kopieren',1800)}
+ catch(e){box.style.display='block';box.select()}});
+
+/* ---------- Eingaben ---------- */
+function syncInputs(){
+ $('inW').value=S.w;$('inG').value=S.gear;$('inK').value=S.spring;
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.track));
+ document.querySelectorAll('[data-s]').forEach(i=>i.value=S[i.dataset.s]);
+ $('cHbo').checked=S.hboOn;$('mFp').placeholder=R.psi+' psi';$('mRk').placeholder=S.spring+' lb';
+}
+function full(){save();initT();syncInputs();renderRec();updT();measure()}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.track=b.dataset.t;S.fSag=TR[S.track].fSag;S.rSag=TR[S.track].rSag;full()});
+const numIn=(id,key,a,b)=>$(id).addEventListener('input',()=>{const v=parseFloat($(id).value);if(isNaN(v)||v<a||v>b)return;S[key]=v;save();initT();renderRec();updT();measure()});
+numIn('inW','w',35,150);numIn('inG','gear',0,25);numIn('inK','spring',200,800);
+$('fSagT').addEventListener('input',e=>{S.fSag=+e.target.value;full()});
+$('rSagT').addEventListener('input',e=>{S.rSag=+e.target.value;full()});
+document.querySelectorAll('[data-s]').forEach(i=>i.addEventListener('change',()=>{const v=parseFloat(i.value);if(!(v>0))return;S[i.dataset.s]=Math.round(v);buildSliders();full()}));
+$('cHbo').addEventListener('change',e=>{S.hboOn=e.target.checked;buildSliders();full()});
+$('resetS').addEventListener('click',()=>{const keep={track:S.track,w:S.w,gear:S.gear,spring:S.spring,fSag:S.fSag,rSag:S.rSag};Object.assign(S,DEF,keep);buildSliders();full()});
+$('resetT').addEventListener('click',()=>{initT();updT()});
+
+initT();syncInputs();buildSliders();renderRec();updT();measure();renderSym();renderSv();
+}
+</script>
+</body>
+</html>
