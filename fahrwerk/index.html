@@ -351,14 +351,14 @@ const $=i=>document.getElementById(i);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=(v,d=0)=>v.toLocaleString('de-DE',{maximumFractionDigits:d,minimumFractionDigits:d});
 const TR={
- dh:{name:'Downhill',fSag:18,rSag:32,lsc:.45,hsc:.6,fA:.05,rA:.05,tok:2,hbo:3,key:['Grip','Ruhe','Durchschlag'],txt:'Steil und ruppig: mehr Stütze vorne gegen Abtauchen, viel Traktion hinten, schneller Rebound gegen Packing auf Schlagfolgen.'},
+ dh:{name:'Downhill',fSag:18,rSag:32,lsc:.45,hsc:.65,fA:.05,rA:.05,tok:2,hbo:3,key:['Grip','Ruhe','Durchschlag'],txt:'Steil und ruppig: mehr Stütze vorne gegen Abtauchen, viel Traktion hinten, schneller Rebound gegen Packing auf Schlagfolgen.'},
  enduro:{name:'Enduro',fSag:20,rSag:30,lsc:.4,hsc:.4,fA:0,rA:0,tok:2,hbo:2,key:['Grip','Komfort','Stütze'],txt:'Ausgewogen: feines Ansprechen und Grip auf Wurzeln, genug Reserven für Drops und Tretpassagen.'},
  jump:{name:'Jumpline',fSag:16,rSag:27,lsc:.6,hsc:.8,fA:-.08,rA:-.1,tok:3,hbo:4,key:['Pop','Durchschlag','Stütze'],txt:'Straff und kontrolliert: wenig SAG für Pop am Kicker, langsamerer Rebound gegen Kicken, viel Endprogression für Landungen.'}
 };
-const DEF={track:'enduro',w:80,gear:7,spring:350,fSag:20,rSag:30,fTravel:180,rTravel:170,stroke:65,fReb:18,fLsc:15,fHsc:18,rReb:15,hboOn:true,maxTok:4,bias:65};
+const DEF={track:'enduro',w:80,gear:7,spring:350,fSag:20,rSag:30,fTravel:180,rTravel:170,stroke:65,fReb:18,fLsc:18,fHsc:4,rReb:15,hboOn:true,maxTok:4,bias:65};
 const S=Object.assign({},DEF);
-try{const s=JSON.parse(localStorage.getItem('fw-one77')||'null');if(s){if(s.v!==2){delete s.fReb;delete s.fHsc}Object.assign(S,s)}}catch(e){}
-S.v=2;
+try{const s=JSON.parse(localStorage.getItem('fw-one77')||'null');if(s){if(s.v!==3){delete s.fReb;delete s.fLsc;delete s.fHsc}Object.assign(S,s)}}catch(e){}
+S.v=3;
 const save=()=>{try{localStorage.setItem('fw-one77',JSON.stringify(S))}catch(e){}};
 let T={},R={},grp='f';
 
